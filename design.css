@@ -2,3 +2,17 @@
 .dep form{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:12px}.dep form label,.dep form input,.dep form select,.dep form textarea,.dep form button{min-width:0;width:100%;max-width:100%;box-sizing:border-box}.dep form input[type=checkbox]{width:auto}.dep form [hidden]{display:none!important}.dep textarea{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px}.dep article{border-bottom:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}.dep article h3{margin:0}.dep article p{margin:8px 0}.dep form input[type=date]{appearance:none;-webkit-appearance:none;display:block;min-height:44px}.dep form button{margin:0}
 
 .assets[hidden]{display:none!important}.assets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.assets>div{background:var(--card);border-radius:16px;padding:14px;min-width:0}.assets .asset-total{grid-column:1/-1;background:var(--soft)}.assets b{display:block;font-size:clamp(16px,4vw,25px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.assets .asset-total b{font-size:clamp(24px,7vw,36px)}.asset-note{grid-column:1/-1}.asset-note button{display:block;margin-top:8px;background:var(--soft);color:var(--ink)}.privacy .assets b{filter:blur(8px)}#currentDate{text-transform:capitalize}.income-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.income-grid button{padding:4px 0;background:var(--soft);color:var(--ink);min-width:0}.income-grid button small{display:block;color:var(--accent);font-size:10px}.income-grid .current{outline:2px solid var(--accent)}.privacy .sensitive{filter:blur(8px)}
+
+.privacy #view :is(td:nth-child(3),article p,article small,section p,section h2.sensitive,form input[type=number],form textarea,select[name=account],select[name=toAccount],#extraResult,#usnResult,#benefitResult,pre,.private){filter:blur(8px)}
+#copies{display:grid;gap:8px}#view,article,section{overflow-wrap:anywhere;min-width:0}form>*{min-width:0}button{max-width:100%}input,select,textarea{font-size:16px}
+
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.quick button{background:var(--soft);color:var(--ink);flex:auto}
+dialog,fieldset,.versions article{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);min-width:0;padding:16px}
+fieldset{display:grid;gap:10px}fieldset[hidden]{display:none}dialog{width:min(420px,94vw)}dialog::backdrop{background:#07192488}.stack{display:grid;gap:12px}
+.versions{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.versions pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.urgent{color:#bb3830;font-weight:650}[data-theme=dark] .urgent{color:#ffaca2}
+#syncDetails h2{margin-top:20px}#dailyBody td:last-child{font-variant-numeric:tabular-nums;text-align:right}
+.privacy dialog,.privacy #dailyBody,.privacy #view select[name=payFrom]{filter:blur(8px)}
+
+.privacy #view :is(#result,#incomeDay,#copies,.legend,.ring,progress){filter:blur(8px)}
