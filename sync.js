@@ -110,3 +110,4 @@ window.addEventListener('storage',e=>{
   showCloud(session?'Сеанс обновлён':'Нет сеанса');
  }
 });
+            	 		

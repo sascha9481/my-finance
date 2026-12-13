@@ -50,3 +50,4 @@ render=function(){
  if(tab==='Прогноз')forecastUI();
 };
 render();
+                                                                               		  

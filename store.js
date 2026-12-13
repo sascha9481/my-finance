@@ -184,6 +184,4 @@ async function startVault(){
  if(state.paused)showCloud('Обмен приостановлен после восстановления');
  else queueSync();
 }
-
-
-
+            		 	

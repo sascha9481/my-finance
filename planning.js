@@ -12,6 +12,10 @@ function checkExtensions(data,refs){
   const [a,b]=list;
   requireOK(list.length===1&&a.budget==='Семейный'||list.length===2&&a.budget!==b.budget&&a.side!==b.side&&a.amount===b.amount&&a.date===b.date,'Нарушена связь между бюджетами. Проверьте копии');
  }
+ for(const p of data.incomePlans||[]){
+  if(p.post==='auto')requireOK(realDate(p.autoStart)&&p.account&&p.autoStart>='2000-01-01','Для автопроведения нужен счёт и дата начала');
+  for(const [m,v] of Object.entries(p.changes||{}))requireOK(realDate(m+'-01')&&(v.skip===true||realDate(v.date)&&okNum(v.amount)&&v.amount>0),'Неверное изменение плана');
+ }
  for(const p of data.incomePlans||[])if(p.account){
   const x=refs.get(p.account);
   requireOK(x&&x.budget===p.budget&&(x.asof||x.start)<=p.date,'Проверьте счёт и дату начала плана');
@@ -136,7 +140,7 @@ function confirmPlan(r){
  f.onsubmit=async e=>{
   e.preventDefault();e.stopPropagation();
   if(saving||planPaid(r))return;
-  const o={id:eventId(r.key),planKey:r.key,date:a.date.value,budget:r.budget,type:r.type||'Доход',cat:r.name,amount:+a.amount.value,account:a.account.value,note:'По платёжному календарю'};
+  const o={id:eventId(r.key),planKey:r.key,date:a.date.value,budget:r.budget,type:r.type||'Доход',cat:r.name,amount:+a.amount.value,account:a.account.value,note:r.note||'По платёжному календарю'};
   if(r.card)o.toAccount=r.toAccount;
   if(r.pensionMonth)o.pensionMonth=r.pensionMonth;
   if(db.ops.some(x=>x.date===o.date&&x.type===o.type&&x.budget===o.budget&&x.amount===o.amount)&&!confirm('Есть похожая операция. Создать ещё одну?'))return;
@@ -153,27 +157,18 @@ function dailyForecast(ref,horizon){
  let extra=0;
  return days.map(date=>{
   let actual=refs.reduce((s,x)=>s+cents(ledgerBalance(x,date)),0),delta=0;
-  const names=[];
+  const names=[];let income=0,expense=0;
   for(const r of plans.filter(x=>x.date===date)){
    if(r.type==='Перевод'&&!r.account){names.push(r.name+' (не выбран источник, пропущено)');continue}
    if(!r.account&&ref){names.push(r.name+' (без счёта, пропущено)');continue}
    if(ref&&r.account!==ref&&r.toAccount!==ref)continue;
    const amount=cents(r.amount);
-   delta+=r.type==='Перевод'?(ref===r.toAccount?amount:ref===r.account?-amount:0):flow(r,amount);
-   names.push(r.name);
+   const change=r.type==='Перевод'?(ref===r.toAccount?amount:ref===r.account?-amount:0):flow(r,amount);
+   delta+=change;if(change>0)income+=change;else expense-=change;
+   names.push(r.name+' · '+(change>0?'+':change<0?'−':'↔')+money(r.amount));
   }
   extra+=delta;
-  return {date,names,balance:(actual+extra)/100,delta:delta/100};
+  return {date,names,income:income/100,expense:expense/100,balance:(actual+extra)/100,delta:delta/100};
  });
 }
-function forecastUI(){
- const box=document.createElement('section');
- box.innerHTML='<h2>Остатки по дням</h2><div class="controls"><label>Счёт<select id="dailyRef"><option value="">Чистый баланс бюджета</option></select></label><label>Период<select id="horizon">'+[7,30,90,365].map(n=>'<option>'+n+'</option>').join('')+'</select></label></div><p><small>С сегодняшнего дня, с учётом неподтверждённых планов. Общий баланс включает долги и вклады. Выберите конкретный счёт для оценки нехватки денег. Просроченные планы не переносятся.</small></p><div id="dailyBody"></div>';
- $('view').prepend(box);
- for(const x of ledgerRefs().filter(scoped))$('dailyRef').append(new Option(x.budget+' · '+x.label,x.ref));
- function draw(){
-  const rows=dailyForecast($('dailyRef').value,+$('horizon').value),first=rows.find(x=>x.balance<0);
-  $('dailyBody').innerHTML='<p class="'+(first?'urgent':'')+'">'+(first?'Первый минус '+first.date+' · '+money(first.balance):'Отрицательных остатков нет')+'</p><div class="scroll"><table><tr><th>Дата</th><th>Планы</th><th>На конец дня</th></tr>'+rows.map(r=>'<tr><td>'+r.date+'</td><td class="private">'+esc(r.names.join(', '))+' '+(r.delta?money(r.delta):'')+'</td><td class="'+(r.balance<0?'urgent':'')+'">'+money(r.balance)+'</td></tr>').join('')+'</table></div>';
- }
- $('dailyRef').onchange=$('horizon').onchange=draw;draw();
-}
+                                         	   

@@ -27,3 +27,4 @@ grant execute on function public.update_family(uuid,integer,jsonb) to authentica
 -- with f as (insert into public.family_state default values returning id) insert into public.family_members select id, u from f cross join (values ('UUID-1'::uuid),('UUID-2'::uuid)) as users(u);
 
 commit;
+                                                                                                                                                                                                                                  	   

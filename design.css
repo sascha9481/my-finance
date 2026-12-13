@@ -16,3 +16,4 @@ fieldset{display:grid;gap:10px}fieldset[hidden]{display:none}dialog{width:min(42
 .privacy dialog,.privacy #dailyBody,.privacy #view select[name=payFrom]{filter:blur(8px)}
 
 .privacy #view :is(#result,#incomeDay,#copies,.legend,.ring,progress){filter:blur(8px)}
+             		 
