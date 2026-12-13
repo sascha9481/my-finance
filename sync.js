@@ -83,7 +83,7 @@ function boot(){
  });
 }
 window.addEventListener('load',boot);
-if('serviceWorker' in navigator){
+if('serviceWorker' in navigator)window.addEventListener('load',()=>{
  let reg,dirty=false;
  document.addEventListener('input',e=>{if(e.target.closest('form'))dirty=true});
  document.addEventListener('submit',()=>{dirty=false},true);
@@ -102,9 +102,7 @@ if('serviceWorker' in navigator){
   setInterval(()=>r.update().catch(()=>{}),900000);
   r.addEventListener('updatefound',()=>r.installing?.addEventListener('statechange',activate));
  }).catch(console.error);
-}
-
-
+});
 window.addEventListener('storage',e=>{
  if(e.key==='finance-cloud-session'||e.key==='finance-cloud-config'){
   cfg=readCloud('finance-cloud-config',{});
