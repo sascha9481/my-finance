@@ -23,7 +23,7 @@ function fcLayout(rows,width,monthly){
  const points=vals.map((n,i)=>[x(i),y(n)]);
  let labels=Math.min(rows.length,Math.max(2,Math.floor(width/(monthly?78:64))));
  while(labels>2&&Math.floor((rows.length-1)/(labels-1))*(right-left)/(rows.length-1)<(monthly?60:48))labels--;
- const ticks=Array.from({length:labels},(_,i)=>Math.round(i*(rows.length-1)/(labels-1)));
+ const ticks=labels===1?[0]:Array.from({length:labels},(_,i)=>Math.round(i*(rows.length-1)/(labels-1)));
  const path=points.map(([a,b],i)=>i===0?`M${a} ${b}`:monthly?`L${a} ${b}`:`H${a}V${b}`).join(' ');
  return {low,high,x,y,height,path,points,ticks,zero:bottom<=0&&top>=0?y(0):null};
 }
@@ -92,8 +92,8 @@ function forecastUI(){
   paint();
   let width=plot.clientWidth;
   if(window.ResizeObserver){fcObserver=new ResizeObserver(()=>{if(plot.isConnected&&width!==plot.clientWidth){width=plot.clientWidth;paint()}});fcObserver.observe(plot)}
-  function at(e){const rect=plot.getBoundingClientRect();select(Math.round((e.clientX-rect.left-8)/(rect.width-17)*(rows.length-1)))}
-  plot.onpointerdown=e=>{plot.setPointerCapture(e.pointerId);at(e)};
+  function at(e){const rect=plot.getBoundingClientRect();if(rect.width>17)select(Math.round((e.clientX-rect.left-8)/(rect.width-17)*(rows.length-1)))}
+  plot.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;at(e);plot.setPointerCapture(e.pointerId)};
   plot.onpointermove=e=>{if(plot.hasPointerCapture(e.pointerId))at(e)};
   plot.onkeydown=e=>{const target={ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:rows.length-1}[e.key];if(Number.isInteger(target)){e.preventDefault();select(target)}};
   $('fcPrev').onclick=()=>select(index-1);$('fcNext').onclick=()=>select(index+1);
