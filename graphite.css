@@ -1,4 +1,3 @@
-
 :root[data-theme=graphite]{color-scheme:dark;--bg:#0b0d12;--card:#181c24;--ink:#f6f7fa;--muted:#b1bac8;--accent:#94f8c5;--soft:#23332f;--line:#313843}
 [hidden]{display:none!important}
 body{font-variant-numeric:tabular-nums;letter-spacing:-.015em}
@@ -115,4 +114,15 @@ header .controls{max-width:425px}
 .fcPanel td button{font-size:14px;text-align:left}
 .fcPanel td:last-child,.fcPanel th:last-child{text-align:right}
 @media(max-width:480px){.fcControls{grid-template-columns:1fr}.fcPanel h2{margin-bottom:10px}.fcControls label{display:grid;grid-template-columns:60px minmax(0,1fr);align-items:center}.fcControls select{font-size:16px;padding:8px}.fcTotal{margin-top:14px}}
-                                                   		
+.mfLine{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:10px 0}
+.mfPanel{min-width:0;overflow-wrap:anywhere}
+.mfPanel strong{display:block;font-size:clamp(22px,6vw,32px);letter-spacing:-.03em}
+.mfPanel details{margin:14px 0}
+.mfPanel summary{cursor:pointer;padding:10px 0;font-weight:600}
+.mfPanel article{border-top:1px solid #8794a544;margin-top:16px;padding-top:16px}
+.mfPanel .quick{display:flex;flex-wrap:wrap;gap:8px}
+.mfPanel input,.mfPanel select{max-width:100%;min-width:0;box-sizing:border-box}
+.mfPanel table{white-space:nowrap}
+.mfPanel .scroll{max-height:350px;overflow:auto}
+.mfPanel .scroll th{position:sticky;top:0;background:#192033;color:white}
+                                                                                                            		  	

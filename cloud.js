@@ -15,5 +15,4 @@ window.addEventListener('click',e=>{
   else{storeSession(null);issue=null;showCloud('Нет сеанса');render()}
  }
 },true);
-render();
-             	 	
+render();            

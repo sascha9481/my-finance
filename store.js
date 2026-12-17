@@ -1,5 +1,5 @@
 'use strict';
-const release=260;
+const release=270;
 const changes=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('finance-local-change'):null;
 let refreshNeeded=false;
 async function refreshLocal(){
@@ -66,7 +66,7 @@ function validate(data){
   for(const r of [o.account,o.toAccount].filter(Boolean)){
    const x=refs.get(r);
    requireOK(x&&x.budget===o.budget&&(x.asof||x.start)<=o.date,'Нет подходящего счёта для операции '+o.date);
-   moves.get(r).push({date:o.date,amount:r===o.toAccount||o.type==='Доход'?o.amount:-o.amount});
+   moves.get(r).push({date:o.date,amount:r===o.toAccount||o.type==='Доход'||(o.type==='Перемещение'&&o.side==='in')?o.amount:-o.amount});
   }
  }
  for(const [r,x] of refs)if(r.startsWith('d:')||x.kind==='Наличные'){
@@ -74,6 +74,7 @@ function validate(data){
   for(const m of moves.get(r))days.set(m.date,(days.get(m.date)||0)+m.amount);
   requireOK(n>=0&&[...days.keys()].sort().every(d=>(n+=days.get(d))>=-0.000001),'Недостаточно средств на вкладе или в наличных');
  }
+ if(data.studio)verifyStudio(data,refs);
  if(typeof checkExtensions==='function')checkExtensions(data,refs);
  return data;
 }
@@ -97,6 +98,8 @@ function mergeFamily(base,local,remote,resolve){
 }
 function combine(b,l,r){
  const merged={...r,...mergeFamily(b,l,r)};
+ const studio=chooseRecord(b.studio,l.studio,r.studio,'Договоры и резервы','');
+ if(studio)merged.studio=studio;else delete merged.studio;
  const pension=chooseRecord(b.pension,l.pension,r.pension,'Пенсия','');
  if(pension)merged.pension=pension;else delete merged.pension;
  return validate(merged);
@@ -104,6 +107,13 @@ function combine(b,l,r){
 function withFamily(data,p){
  const out={...data};
  for(const k of collections)out[k]=[...(data[k]||[]).filter(x=>x.budget!=='Семейный'),...p[k]];
+ const shared=new Set(p.ops.filter(x=>x.pair).map(x=>x.pair));
+ const previous=new Set(data.ops.filter(x=>x.budget==='Семейный'&&x.pair).map(x=>x.pair));
+ out.ops=out.ops.map(o=>{
+  if(o.type!=='Перемещение'||o.budget==='Семейный')return o;
+  if(shared.has(o.pair)&&o.detached){const copy={...o};delete copy.detached;return copy}
+  return previous.has(o.pair)&&!shared.has(o.pair)?{...o,detached:true}:o;
+ });
  return validate(out);
 }
 let vault,current,displayed,pending=Promise.resolve(),saving=false;
@@ -118,7 +128,7 @@ function transaction(change){
     requireOK(!before?.release||before.release<=release,'Откройте свежую версию приложения');
     result.release=release;changed=true;
     if(before&&(!same(before.data,result.data)||before.release!==release)){
-     s.put({time:Date.now(),data:before.data},'copy'+(before.rev%5));
+     s.put({time:Date.now(),data:before.data},'copy'+(before.rev%12));
     }
     result.rev=(before?.rev||0)+1;
     s.put(result,'live');
@@ -183,5 +193,4 @@ async function startVault(){
  applyState(state);document.querySelector('main').inert=false;
  if(state.paused)showCloud('Обмен приостановлен после восстановления');
  else queueSync();
-}
-            		 	
+}        			 

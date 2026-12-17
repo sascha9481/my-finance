@@ -10,7 +10,7 @@ function checkExtensions(data,refs){
  }
  for(const list of pairs.values()){
   const [a,b]=list;
-  requireOK(list.length===1&&a.budget==='Семейный'||list.length===2&&a.budget!==b.budget&&a.side!==b.side&&a.amount===b.amount&&a.date===b.date,'Нарушена связь между бюджетами. Проверьте копии');
+  requireOK(list.length===1&&(a.budget==='Семейный'||a.detached===true)||list.length===2&&a.budget!==b.budget&&a.side!==b.side&&a.amount===b.amount&&a.date===b.date,'Нарушена связь между бюджетами. Проверьте копии');
  }
  for(const p of data.incomePlans||[]){
   if(p.post==='auto')requireOK(realDate(p.autoStart)&&p.account&&p.autoStart>='2000-01-01','Для автопроведения нужен счёт и дата начала');
@@ -57,7 +57,8 @@ function transferUI(){
   const row=$('view').querySelectorAll('table tr')[i+1];
   row.cells[2].textContent=(o.side==='in'?'↘ +':'↗ −')+money(o.amount);
   const cell=row.cells[3];cell.replaceChildren();
-  if(db.ops.filter(x=>x.pair===o.pair).length!==2){cell.textContent='У автора';return}
+  if(db.ops.filter(x=>x.pair===o.pair).length!==2){cell.textContent=o.detached?'Удалено в семье · сохранено локально':'У автора';
+   if(o.detached){const b=document.createElement('button');b.textContent='Удалить локальную часть';b.onclick=()=>{if(confirm('Это изменит остаток счёта. Удалить запись?')){db.ops=db.ops.filter(x=>x.id!==o.id);save()}};cell.append(b)}return}
   const b=document.createElement('button');b.textContent='Отменить обе части';
   b.onclick=()=>{if(confirm('Удалить обе части перевода?')){db.ops=db.ops.filter(x=>x.pair!==o.pair);save()}};
   cell.append(b);
@@ -76,6 +77,9 @@ function cardUI(){
  function toggle(){group.hidden=group.disabled=a.kind.value!=='Кредитная карта'}
  fill(x.payFrom);toggle();a.budget.onchange=()=>fill('');a.kind.onchange=toggle;
 }
+function nextSlot(base,parts){
+ let i=0,key=base;while(parts.some(o=>o.planKey===key))key=base+'#'+(++i);return key;
+}
 function creditRows(){
  const list=[];
  for(const x of (db.accounts||[]).filter(scoped)){
@@ -83,15 +87,18 @@ function creditRows(){
   const ref='a:'+x.id,debt=Math.max(0,-cents(ledgerBalance(ledgerRef(ref))));
   const entries=[['min',x.paymentDate,x.minimum,'Минимальный платёж'],['grace',x.graceDate,x.graceSum,'Окончание льготного периода']]
    .filter(t=>t[1]).sort((a,b)=>a[1].localeCompare(b[1]));
-  const paid=entries.map(([kind,date])=>db.ops.find(o=>o.planKey===cardKey(x,kind,date)));
-  const paidTotal=paid.reduce((s,o)=>s+(o?cents(o.amount):0),0);
+  const keys=entries.map(([kind,date])=>cardKey(x,kind,date));
+  const payments=db.ops.filter(o=>o.toAccount===ref&&keys.some(k=>o.planKey===k||o.planKey?.startsWith(k+'#')));
+  const paidTotal=payments.reduce((s,o)=>s+cents(o.amount),0);
   let allocated=0;
   entries.forEach(([kind,date,total,label],i)=>{
-   const key=cardKey(x,kind,date);
+   const base=keys[i];
    const due=Math.min(Math.max(0,debt-allocated),Math.max(0,cents(total||0)-paidTotal-allocated));
-   const amount=paid[i]?paid[i].amount:due/100;
-   if(!paid[i])allocated+=due;
-   if(!paid[i]&&!debt)return;
+   const parts=payments.filter(o=>o.planKey===base||o.planKey.startsWith(base+'#'));
+   for(const o of parts)list.push({key:o.planKey,date,amount:o.amount,budget:x.budget,type:'Перевод',account:o.account,toAccount:ref,card:true,name:x.name+' · '+label});
+   if(!due&&(parts.length||!debt||total&&paidTotal>=cents(total)))return;
+   const key=nextSlot(base,parts),amount=due/100;
+   allocated+=due;
    list.push({key,date,amount,budget:x.budget,type:'Перевод',account:x.payFrom||'',toAccount:ref,card:true,
     notice:!amount,name:x.name+' · '+label+(!amount?(total?' · покрывается другими платежами':' · уточните сумму'):'')});
   });
@@ -133,6 +140,7 @@ function confirmPlan(r){
  const f=dialog.querySelector('form'),a=f.elements;
  f.querySelector('h2').textContent=r.name;
  a.date.value=a.date.max=today();a.amount.value=r.amount;
+ if(r.managed)a.amount.max=r.amount;
  a.account.innerHTML=ledgerOptions(r.budget,r.account);
  a.account.required=!!(r.card||r.account);
  if(r.card)for(const o of [...a.account.options])if(o.value===r.toAccount)o.remove();
@@ -141,6 +149,7 @@ function confirmPlan(r){
   e.preventDefault();e.stopPropagation();
   if(saving||planPaid(r))return;
   const o={id:eventId(r.key),planKey:r.key,date:a.date.value,budget:r.budget,type:r.type||'Доход',cat:r.name,amount:+a.amount.value,account:a.account.value,note:r.note||'По платёжному календарю'};
+  if(r.managed&&(!planRows(r.date.slice(0,7)).some(q=>q.key===r.key&&q.amount>=o.amount)||o.amount<=0))return alert('Сумма изменилась. Откройте платёж заново.');
   if(r.card)o.toAccount=r.toAccount;
   if(r.pensionMonth)o.pensionMonth=r.pensionMonth;
   if(db.ops.some(x=>x.date===o.date&&x.type===o.type&&x.budget===o.budget&&x.amount===o.amount)&&!confirm('Есть похожая операция. Создать ещё одну?'))return;
@@ -170,5 +179,4 @@ function dailyForecast(ref,horizon){
   extra+=delta;
   return {date,names,income:income/100,expense:expense/100,balance:(actual+extra)/100,delta:delta/100};
  });
-}
-                                         	   
+}          		

@@ -1,4 +1,3 @@
-
 'use strict';
 function fcGroup(days){
  const map=new Map();
@@ -102,5 +101,4 @@ function forecastUI(){
   body.querySelector('table').onclick=e=>{const b=e.target.closest('[data-point]');if(b){select(+b.dataset.point);plot.scrollIntoView({block:'center'})}};
  }
  ref.onchange=period.onchange=draw;draw();
-}
-             			
+}        	  	

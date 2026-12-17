@@ -1,4 +1,3 @@
-
 'use strict';
 const ipRates={2026:[57390,321818],2027:[61154,342923]};
 function ipSummary(x){
@@ -66,5 +65,4 @@ function connectIp(){
  if([a.year,a.registered].includes(e.target)){a.income.value='';a.adv.value=a.prior.value=a.eligible.value='0';$('ipHelp').textContent='Заново укажите доход за выбранный период и уплаченные авансы.'}
  if(e.target===a.income)$('ipHelp').textContent='Доход указан вручную. Сверьте с КУДиР.';
  };
-}
-              	 
+}         	 	

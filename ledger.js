@@ -20,5 +20,4 @@ window.addEventListener('submit',e=>{let f=e.target;if(f.id!=='op')return;e.prev
 }let next=[...db.ops.filter(o=>o.id!==x.id),x];ledgerValidate(x,next);ledgerCheck(next,[old?.account,old?.toAccount]);db.ops=next;edit=null;save()}catch(err){alert(err.message)}},true);
 window.addEventListener('click',e=>{let d=e.target.closest('button')?.dataset;if(!d?.del)return;let k=d.del.split(':')[0],i=d.del.slice(k.length+1);if(['accounts','deposits'].includes(k)&&db.ops.some(o=>[o.account,o.toAccount].includes((k==='accounts'?'a:':'d:')+i))){e.stopImmediatePropagation();alert('Сначала удалите или отвяжите связанные операции.')}if(k==='ops'){let o=db.ops.find(o=>o.id===i);try{ledgerCheck(db.ops.filter(o=>o.id!==i),[o?.account,o?.toAccount])}catch(err){e.stopImmediatePropagation();alert(err.message)}}},true);
 const prevDepCalc=depCalc;depCalc=function(x,from,to){return prevDepCalc({...x,moves:[...(x.moves||[]),...linkedMoves('d:'+x.id)]},from,to)};
-render();
-             		 
+render();        	 		

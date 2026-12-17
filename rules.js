@@ -1,4 +1,3 @@
-
 'use strict';
 function planWorkday(date,rule){
  if(!date||!['prev','next'].includes(rule))return date;
@@ -55,5 +54,4 @@ function postBatch(rows,ops){
   }catch(e){failed.push([r,e.message])}
  }
  return {added,failed};
-}
-            			 
+}         	  

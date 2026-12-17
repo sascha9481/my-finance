@@ -1,4 +1,3 @@
-
 'use strict';
 function savePlan(p){
  const prior=(db.incomePlans||[]).find(q=>q.id===p.id);
@@ -72,7 +71,7 @@ function editSingle(r){
  f.querySelectorAll('button')[2].onclick=()=>dlg.close();dlg.showModal();
 }
 function monthSummary(){
- let balance=ledgerRefs().filter(scoped).reduce((s,x)=>s+cents(ledgerBalance(x)),0);
+ let balance=0;const refs=ledgerRefs().filter(scoped);
  return Array.from({length:12},(_,i)=>{
  const month=plusMonth(today().slice(0,7),i);
  let income=0,expense=0;
@@ -81,12 +80,12 @@ function monthSummary(){
   if(r.type==='Расход')expense+=cents(r.amount);else income+=cents(r.amount);
  }
  balance+=income-expense;
- return {month,income:income/100,expense:expense/100,total:balance/100};
+ return {month,income:income/100,expense:expense/100,total:(balance+refs.reduce((s,x)=>s+cents(ledgerBalance(x,shiftDay(plusMonth(month,1)+"-01",-1))),0))/100};
  });
 }
 let autoErrors=[];
 async function autoPlans(){
- if(!current||current.paused||saving||busy||blocked||document.hidden||document.querySelector('dialog[open]')||document.activeElement?.closest('form'))return;
+ if(financeLock.locked()||!current||current.paused||saving||busy||blocked||document.hidden||document.querySelector('dialog[open]')||document.activeElement?.closest('form'))return;
  const due=listDue(db.incomePlans||[],today(),planPaid);
  if(!due.length)return;
  const {added,failed}=postBatch(due,db.ops);
@@ -135,5 +134,4 @@ window.addEventListener('load',()=>setTimeout(autoPlans,900));
 window.addEventListener('focus',()=>setTimeout(autoPlans,500));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoPlans,500)});
 setInterval(autoPlans,60000);
-render();
-                                                                           	 
+render();         		 	

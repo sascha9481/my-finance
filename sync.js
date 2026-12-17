@@ -12,7 +12,7 @@ function safeKey(key){
  try{return JSON.parse(atob(key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='anon'}catch{return false}
 }
 async function sync(force=false,mode='auto',decision=null){
- if(busy||!current||blocked&&!force)return;
+ if(financeLock.locked()||busy||!current||blocked&&!force)return;
  if(!session){if(force)showCloud('Войдите в Supabase');return}
  if(!navigator.onLine){showCloud('Автономный режим');return}
  if(current.paused&&mode==='auto'){showCloud('После восстановления выберите сверку или облачную копию');return}
@@ -82,13 +82,13 @@ function boot(){
   document.body.prepend(box);
  });
 }
-window.addEventListener('load',boot);
+window.addEventListener('load',()=>financeLock.start(boot));
 if('serviceWorker' in navigator)window.addEventListener('load',()=>{
  let reg,dirty=false;
  document.addEventListener('input',e=>{if(e.target.closest('form'))dirty=true});
  document.addEventListener('submit',()=>{dirty=false},true);
  function activate(){
-  if(!reg?.waiting||busy||saving||dirty||!current||document.activeElement?.closest('form')||document.querySelector('dialog[open]'))return;
+  if(financeLock.locked()||!reg?.waiting||busy||saving||dirty||!current||document.activeElement?.closest('form')||document.querySelector('dialog[open]'))return;
   if(!navigator.serviceWorker.controller)return;
   reg.waiting.postMessage('safe-update');
  }
@@ -109,5 +109,4 @@ window.addEventListener('storage',e=>{
   session=readCloud('finance-cloud-session',null);blocked=false;issue=null;
   showCloud(session?'Сеанс обновлён':'Нет сеанса');
  }
-});
-            	 		
+});         		 
