@@ -163,7 +163,7 @@ async function restoreData(data){
   requireOK(old.rev===current.rev,'Данные изменились. Обновите страницу');
   return {...old,data,paused:true};
  });
- applyState(s);showCloud('Обмен приостановлен. Откройте Синхронизацию');
+ clearDeletion();applyState(s);showCloud('Обмен приостановлен. Откройте Синхронизацию');
 }
 async function showBackups(){
  const req=vault.transaction('state').objectStore('state').getAll();

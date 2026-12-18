@@ -8,7 +8,7 @@ const fmt=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
 const waves=`<svg class="waves" viewBox="0 0 440 170" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:34},(_,i)=>`<path fill="none" stroke="currentColor" stroke-opacity="${.18+i/100}" stroke-width=".7" d="M-5 ${95+i*2} C140 ${5+i*4} 200 ${325-i*6} 325 ${100-i*2} Q390 ${-10+i*3} 450 ${42+i*2}"/>`).join('')}</svg>`;
 const themes=$('themeChoice');themes.add(new Option('Графит','graphite'));themes.value=localStorage.getItem('mf3-theme')||'graphite';root.dataset.theme=themes.value;
 themes.onchange=()=>{root.dataset.theme=themes.value;localStorage.setItem('mf3-theme',themes.value)};
-head.insertAdjacentHTML('beforeend','<small>3.0.0-beta.11</small>');const title=head.querySelector('h1'),toolsBox=head.querySelector('.toptools');
+const title=head.querySelector('h1'),toolsBox=head.querySelector('.toptools');
 const lockNow=document.createElement('button');lockNow.type='button';lockNow.dataset.lockNow='';lockNow.textContent='Заблокировать';lockNow.hidden=!localStorage.getItem('mf-pin-v1');lockNow.onclick=financeLock.pause;head.append(lockNow);
 head.querySelector('.controls').append($('hideMoney'));
 const types=['Расход','Доход','Перевод'];
@@ -19,7 +19,7 @@ function plot(rows,type){
  const a=Array(days).fill(0);
  for(const x of rows)if(x.type===type)a[+x.date.slice(-2)-1]+=x.amount;
  const peak=Math.max(1,...a);
- return `<section class="plot"><h2>${type==='Расход'?'Расходы':'Доходы'} за месяц</h2><strong class="sensitive">${fmt(sum(rows,type))}</strong><div class="bars sensitive">${a.map((x,i)=>`<i title="${i+1} · ${fmt(x)}" style="height:${x?Math.max(4,x/peak*100):2}%;opacity:${x?1:.22}"></i>`).join('')}</div><small>1 <span style="float:right">${days}</span></small></section>`;
+ return `<section class="plot"><h2>${type==='Расход'?'Расходы':'Доходы'} за месяц</h2><strong class="sensitive">${fmt(sum(rows,type))}</strong><div class="bars sensitive" data-month="${esc(month)}" data-kind="${type}">${a.map((x,i)=>`<i data-value="${x}" style="height:${x?Math.max(4,x/peak*100):2}%;opacity:${x?1:.22}"></i>`).join('')}</div><small>1 <span style="float:right">${days}</span></small></section>`;
 }
 function analysis(rows,type){
  const group=new Map(),total=sum(rows,type);let p=0;
@@ -48,7 +48,7 @@ function operations(rows){
 }
 document.addEventListener('click',e=>{
  const d=e.target.closest('button')?.dataset;if(!d)return;
- if(d.newop){tab='Операции';edit=null;render();const f=$('op');f.closest('section').hidden=false;f.elements.type.value=d.newop;f.elements.type.dispatchEvent(new Event('change'));f.elements.amount.focus({preventScroll:true})}
+ if(d.newop){tab='Операции';edit=null;render();const f=$('op');f.closest('section').hidden=false;f.elements.type.value=d.newop;f.elements.type.dispatchEvent(new Event('change'));openEntry(f)}
  if(d.tab||d.newop||d.edit)window.scrollTo(0,0);
 });
 render=function(){
@@ -60,7 +60,7 @@ render=function(){
  v.dataset.page=tab;
  $('stats').hidden=tab!=='Главная';
  if(tab!=='Ещё'){toolsBox.hidden=true;head.append(toolsBox)}else{toolsBox.hidden=false;
- v.insertAdjacentHTML('afterbegin','<section id="prefs"><h2>Оформление</h2><small>Мои финансы · 3.0.0-beta.11</small></section>');
+ v.insertAdjacentHTML('afterbegin','<section id="prefs"><h2>Оформление</h2><small>Мои финансы · 3.0.0-beta.18</small></section>');
  $('prefs').append(toolsBox);$('prefs').insertAdjacentHTML('beforebegin','<section id="pinOptions"></section>');financeLock.mount($('pinOptions'));
  v.querySelector('.menu-grid').insertAdjacentHTML('afterbegin','<button data-tab="Операции">Операции</button>');
  }
@@ -100,3 +100,4 @@ render=function(){
 };
 render()
 })();
+

@@ -5,9 +5,12 @@ function verifyStudio(data,refs){
  const s=data.studio;
  requireOK(Array.isArray(s.items)&&s.reserves&&typeof s.reserves==='object'&&s.tax&&typeof s.tax==='object'&&new Set(s.items.map(x=>x.id)).size===s.items.length,'Проверьте данные договоров');
  for(const [y,t] of Object.entries(s.tax))requireOK(['2026','2027'].includes(y)&&t?.year===y&&!!ipSummary(t),'Проверьте расчёт ИП');
+ for(const [year,f] of Object.entries(s.funds||{}))requireOK(/^\d{4}$/.test(year)&&okNum(f.rate)&&f.rate>=0&&f.rate<=100&&okNum(f.released)&&f.released>=0,'Проверьте налоговый резерв');
+ if(s.tags)requireOK(Array.isArray(s.tags)&&s.tags.every(t=>typeof t?.cat==='string'&&typeof t.icon==='string'&&/^#[a-f0-9]{6}$/i.test(t.color)),'Проверьте категории');
  for(const n of Object.values(s.reserves))requireOK(okNum(n)&&n>=0,'Проверьте резерв');
  for(const x of s.items){
   requireOK(['loan','bill'].includes(x.kind)&&budgets.includes(x.budget)&&typeof x.id==='string'&&typeof x.name==='string'&&x.name.trim()&&/^[\w-]+$/.test(x.id)&&realDate(x.date)&&x.date<'9900-01-01'&&okNum(x.amount)&&x.amount>=.01,'Проверьте договор и дату');
+  if(x.docs)requireOK(Array.isArray(x.docs)&&x.docs.every(d=>['Счёт','Акт'].includes(d?.kind)&&realDate(d.date)&&okNum(d.amount)&&d.amount>0&&typeof d.id==='string'),'Неверный документ');
   if(x.account)requireOK(refs.get(x.account)?.budget===x.budget&&(refs.get(x.account).asof||refs.get(x.account).start||'')<=x.date,'Проверьте привязку счёта договора');
   if(x.kind==='loan')requireOK(Number.isInteger(x.term)&&x.term>0&&x.term<=600&&okNum(x.rate)&&x.rate>=0&&x.rate<=100&&okNum(x.extra)&&x.extra>=0&&okNum(x.once)&&x.once>=0&&(!x.once||realDate(x.when+'-01')&&x.when>=x.date.slice(0,7)&&x.when<plusMonth(x.date.slice(0,7),x.term)),'Проверьте срок, ставку и месяц досрочного взноса');
   else requireOK(x.budget==='ИП','Проверьте бюджет ИП');
@@ -63,14 +66,10 @@ function available(){
  const reserve=budgets.filter(b=>scoped({budget:b})).reduce((n,b)=>n+cents(studio().reserves[b]||0),0);
  const due=planRows(month).filter(r=>!r.notice&&!planPaid(r)&&(r.type==='Расход'||r.card)).reduce((n,r)=>n+cents(r.amount),0);
  const late=studio().items.filter(x=>scoped(x)&&!x.closed&&x.kind==='loan').reduce((n,x)=>n+itemRows(x).filter(r=>r.date.slice(0,7)<month).reduce((a,r)=>a+r.left,0),0);
- const free=cash-reserve-due-late;
- return {cash,reserve,due:due+late,free,daily:Math.floor(Math.max(0,free)/days),days};
+ const held=typeof taxHold==="function"&&scoped({budget:"ИП"})?taxHold():0;const free=cash-reserve-due-late-held;
+ return {cash,reserve:reserve+held,due:due+late,free,daily:Math.floor(Math.max(0,free)/days),days};
 }
-function pfProjects(data){
- const rows=data.projects||data.ps;
- requireOK(Array.isArray(rows)&&rows.length<=5000,'Выберите JSON ProjectFlow');
- return rows.map(p=>({name:[p.code,p.name].filter(Boolean).join(' · '),date:realDate(p.due)?p.due:'',amount:p.s?p.s.reduce((s,v)=>s+Number(v.b),0):Number(p.amount)})).filter(p=>p.name&&okNum(p.amount)&&p.amount>0);
-}
+
 
 (()=>{
 const old=render, rub=n=>money(n/100), line=(label,n)=>`<p class="mfLine"><span>${label}</span><b class="sensitive">${rub(n)}</b></p>`;
@@ -101,7 +100,7 @@ function itemCard(x){
  const rows=itemRows(x),loan=x.kind==='loan',pending=rows.filter(r=>r.left),next=pending[0],paid=rows.reduce((s,r)=>s+r.paid,0),left=pending.reduce((s,r)=>s+r.left,0);
  const total=a=>a.reduce((s,r)=>s+r.interest,0);
  const status=x.closed?'В архиве':!next?'Оплачено':next.date<today()?'Просрочено':paid?'Частично оплачено':'Ожидается';
- const node=document.createElement('article');
+ const node=document.createElement('article');node.dataset.contract=x.id;
  node.innerHTML=`<small class="${!x.closed&&next?.date<today()?'minus':''}">${status} · ${esc(x.budget)}</small><h3>${esc(x.name)}</h3>
  ${loan?`<small>${x.rate}% · ${rows.length} мес. · по ${rows.at(-1).date}</small>`:`<small>${esc(x.client)} · ${esc(x.stage)} · ${esc(x.date)}</small>`}
  ${line(loan?'Сумма кредита':'К получению по договору',cents(x.amount))}${line(loan?'Внесено':'Получено, включая аванс',paid)}${line(loan?'Осталось с процентами':'Остаток',left)}
@@ -122,7 +121,7 @@ function itemCard(x){
    node.append(sel);
   });
  }
- if(paid)btn(x.closed?'Возобновить':'В архив',()=>commit(s=>{s.items.find(q=>q.id===x.id).closed=!x.closed}));
+ if(paid||x.docs?.length)btn(x.closed?'Возобновить':'В архив',()=>commit(s=>{s.items.find(q=>q.id===x.id).closed=!x.closed}));
  else btn('Удалить',()=>{if(confirm('Удалить договор и его будущие платежи?'))commit(s=>s.items=s.items.filter(q=>q.id!==x.id))});
  return node;
 }
@@ -131,7 +130,6 @@ function contracts(v,loan){
  const box=document.createElement('section');box.className='mfPanel';
  box.innerHTML=`<h2>${loan?'Мои кредиты и ипотека':'Кабинет ИП · договоры'}</h2><small>${loan?'Аннуитет, ставка за месяц равна годовой / 12. Досрочные суммы включены в платёж по графику. Без комиссий, пеней и пересчёта по фактической дате.':'Одна запись на договор или этап. Укажите полную сумму, затем подтвердите аванс или привяжите его из операций.'} Планы хранятся на устройстве. Подтверждение создаёт операцию в выбранном бюджете.</small>
  <details ${items.length?'':'open'}><summary>${loan?'＋ Добавить кредит':'＋ Добавить договор'}</summary>
- ${loan?'':'<label>Загрузить проекты ProjectFlow · JSON<input type="file" id="mfFile" accept=".json"></label><select hidden id="mfPick"></select><small>Бюджет проекта подставляется как черновик. Сверьте цену и срок оплаты с договором.</small>'}
  <form id="mfAdd">${input(loan?'Банк и кредит':'Проект и номер договора','name','','text')}
  ${loan?budget():input('Заказчик','client','','text','')+input('Акт или этап','stage','','text','')}
  ${input(loan?'Остаток основного долга, ₽':'Стоимость, ₽','amount','')}${input(loan?'Первый платёж':'Срок оплаты','date',today(),'date')}
@@ -143,15 +141,6 @@ function contracts(v,loan){
  const fill=()=>a.account.innerHTML=ledgerOptions(loan?a.budget.value:'ИП');
  if(loan){a.budget.value=$('scope').value==='Все'?'Личный':$('scope').value;a.budget.onchange=fill}
  else{
-  $('mfFile').onchange=async e=>{
-   try{
-    const file=e.target.files[0];if(!file)return;
-    const projects=pfProjects(JSON.parse((await file.text()).replace(/^\uFEFF/,''))),sel=$('mfPick');
-    requireOK(projects.length,'Нет проектов с бюджетом');sel.replaceChildren(new Option('Выберите проект',''));sel.hidden=false;
-    projects.forEach((p,i)=>sel.add(new Option(p.name,i)));
-    sel.onchange=()=>{const p=projects[sel.value];if(p){a.name.value=p.name;a.date.value=p.date;a.amount.value=p.amount.toFixed(2)}};
-   }catch(e){alert('Не удалось прочитать проекты. '+e.message)}
-  };
   const open=items.filter(x=>!x.closed).flatMap(itemRows);
   box.insertAdjacentHTML('afterbegin',line('К получению',open.reduce((n,r)=>n+r.left,0))+line('Просрочено',open.filter(r=>r.date<today()).reduce((n,r)=>n+r.left,0)));
  }
@@ -191,3 +180,59 @@ render=function(){
 render();
 })();
           	 
+/* Motion is scoped to the control that changed. Keep data refreshes still. */
+(()=>{
+ const draw=render,nav=$('nav'),view=$('view'),eye=$('hideMoney');
+ const off=matchMedia('(prefers-reduced-motion: reduce)');
+ const price=n=>(n/100).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
+ const svg=d=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="'+d+'"/></svg>';
+ const toggle=eye.onclick;
+ function privacy(){
+  const hidden=document.body.classList.contains('privacy');
+  eye.title=hidden?'Показать суммы':'Скрыть суммы';eye.setAttribute('aria-label',eye.title);
+  eye.innerHTML=svg(hidden?'M3 3l18 18M9 5.5Q16 3 22 12l-3 4M5 7l-3 5q6 10 15 6M10 10a3 3 0 0 0 4 4':'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0');
+ }
+ eye.onclick=e=>{toggle.call(eye,e);privacy()};privacy();
+ $('month').setAttribute('aria-label','Расчётный месяц');$('scope').setAttribute('aria-label','Бюджет');
+ function decorate(){
+  const card=view.querySelector('.hero .asset-total');
+  if(!card)return;
+  const a=available(),panel=view.querySelector('.hero + .mfPanel');
+  card.querySelector('small').textContent='Баланс на сегодня · '+new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+  card.insertAdjacentHTML('beforeend','<div class="summaryPair"><div><small>'+(a.free<0?'Дефицит':'Свободно')+' до конца месяца</small><strong class="sensitive">'+price(Math.abs(a.free))+'</strong></div><div><small>В день</small><strong class="sensitive">'+price(a.daily)+'</strong></div></div>');
+  if(panel){
+   panel.querySelector('summary').textContent='Как рассчитан дневной лимит';
+   panel.replaceChildren(panel.querySelector('details'),panel.querySelector('.quick'));
+   panel.classList.add('limitInfo');
+  }
+  const plot=view.querySelector('.hero .plot');
+  plot.querySelector('h2').textContent='Расходы · '+monthLabel($('month').value);
+  const actions=view.querySelector('.actions');
+  const wallet=document.createElement('div');wallet.className='wallet';card.before(wallet);wallet.append(card,actions);
+  const title=view.querySelector('.accounts h2');
+  title.insertAdjacentHTML('beforeend','<button class="allAccounts" data-tab="Счета">Все счета '+svg('M9 6l6 6-6 6')+'</button>');
+ }
+ render=function(){
+  const prev=nav.querySelector('.active'),rect=prev?.getBoundingClientRect(),key=prev?.dataset.tab;
+  draw();
+  const active=activeNav();
+  if(active){
+   active.setAttribute('aria-current','page');
+   const now=active.getBoundingClientRect();
+   if(!navKeyboard&&rect?.width&&now.width&&key!==active.dataset.tab&&!off.matches&&active.animate){
+    const indicator=document.createElement('span');indicator.className='track';active.prepend(indicator);
+    indicator.animate([{transform:'translate('+(rect.x-now.x)+'px,'+(rect.y-now.y)+'px)'},{transform:'none'}],{duration:205,easing:'cubic-bezier(.2,.8,.2,1)'});
+   }
+  }
+  if(navKeyboard){active?.focus({preventScroll:true});navKeyboard=false}
+  if(tab==='Главная')decorate();
+  if(tab==='Ещё'){
+   const menu=view.querySelector('.menu-grid'),items=[...menu.children];
+   const used=new Set();
+   for(const el of items){
+    if(used.has(el.dataset.tab)){el.remove();continue}
+    used.add(el.dataset.tab);el.insertAdjacentHTML('beforeend',svg('M9 6l6 6-6 6'));
+   }
+  }
+ };
+})();

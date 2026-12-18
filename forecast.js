@@ -63,6 +63,7 @@ function forecastUI(){
   <details class="fcFold"><summary>Точные суммы ${monthly?'по месяцам':'по дням'}</summary><table><thead><tr><th>Дата</th><th>Остаток</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td><button data-point="${i}">${fcDate(r.date,monthly,true)}</button></td><td class="${r.balance<0?'minus':''}">${money(r.balance)}</td></tr>`).join('')}</tbody></table></details>`;
   const plot=$('fcPlot');
   function select(i){
+   hideTip(plot);
    index=Math.min(rows.length-1,Math.max(0,i));
    const r=rows[index],date=fcDate(r.date,monthly);
    const [x,y]=chart.points[index];
@@ -91,9 +92,15 @@ function forecastUI(){
   paint();
   let width=plot.clientWidth;
   if(window.ResizeObserver){fcObserver=new ResizeObserver(()=>{if(plot.isConnected&&width!==plot.clientWidth){width=plot.clientWidth;paint()}});fcObserver.observe(plot)}
-  function at(e){const rect=plot.getBoundingClientRect();if(rect.width>17)select(Math.round((e.clientX-rect.left-8)/(rect.width-17)*(rows.length-1)))}
+  function at(e){
+   const rect=plot.getBoundingClientRect();if(rect.width<=17)return;
+   const i=Math.min(rows.length-1,Math.max(0,Math.round((e.clientX-rect.left-8)/(rect.width-17)*(rows.length-1))));
+   if(i!==index)select(i);
+   const [x,y]=chart.points[i];chartTip(plot,x,y,fcDate(rows[i].date,monthly),money(rows[i].balance));
+  }
+  plot.onpointerleave=e=>{if(e.pointerType==='mouse')hideTip(plot)};plot.onpointercancel=plot.onblur=()=>hideTip(plot);
   plot.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;at(e);plot.setPointerCapture(e.pointerId)};
-  plot.onpointermove=e=>{if(plot.hasPointerCapture(e.pointerId))at(e)};
+  plot.onpointermove=e=>{if(e.pointerType==="mouse"||plot.hasPointerCapture(e.pointerId))at(e)};
   plot.onkeydown=e=>{const target={ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:rows.length-1}[e.key];if(Number.isInteger(target)){e.preventDefault();select(target)}};
   $('fcPrev').onclick=()=>select(index-1);$('fcNext').onclick=()=>select(index+1);
   function jump(r){if(monthly){if(days.length>365&&!period.querySelector('[value="366"]'))period.add(new Option('366 дней','366'));period.value=days.length>365?'366':'365';draw();body.querySelector(`[data-point="${days.indexOf(r)}"]`)?.click()}else select(days.indexOf(r))}

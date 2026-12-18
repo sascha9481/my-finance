@@ -58,9 +58,9 @@ function transferUI(){
   row.cells[2].textContent=(o.side==='in'?'↘ +':'↗ −')+money(o.amount);
   const cell=row.cells[3];cell.replaceChildren();
   if(db.ops.filter(x=>x.pair===o.pair).length!==2){cell.textContent=o.detached?'Удалено в семье · сохранено локально':'У автора';
-   if(o.detached){const b=document.createElement('button');b.textContent='Удалить локальную часть';b.onclick=()=>{if(confirm('Это изменит остаток счёта. Удалить запись?')){db.ops=db.ops.filter(x=>x.id!==o.id);save()}};cell.append(b)}return}
+   if(o.detached){const b=document.createElement('button');b.textContent='Удалить локальную часть';b.onclick=()=>{if(confirm('Это изменит остаток счёта. Удалить запись?')){db.ops=db.ops.filter(x=>x.id!==o.id);saveDeletion()}};cell.append(b)}return}
   const b=document.createElement('button');b.textContent='Отменить обе части';
-  b.onclick=()=>{if(confirm('Удалить обе части перевода?')){db.ops=db.ops.filter(x=>x.pair!==o.pair);save()}};
+  b.onclick=()=>{if(confirm('Удалить обе части перевода?')){db.ops=db.ops.filter(x=>x.pair!==o.pair);saveDeletion()}};
   cell.append(b);
  });
 }
