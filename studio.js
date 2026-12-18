@@ -85,7 +85,7 @@ function home(v){
  ${line('В день · '+a.days+' дн.',a.daily)}
  <details><summary>Как рассчитано</summary>${line('Счета без вкладов и кредиток',a.cash)}${line('Платежи',-a.due)}${line('Резерв',-a.reserve)}
  <small>Без будущих доходов. Вычтены все неподтверждённые расходы и платежи по картам этого месяца, включая льготу, а также старые просрочки по кредитам из раздела «Ипотека». Остальные прошлые месяцы не учтены. Проверяйте планы без счёта.</small></details>
- <div class="quick"><button data-tab="Бюджет">План и резерв</button><button data-tab="Ипотека">Кредиты</button><button data-tab="Налоги">Кабинет ИП</button></div></section>`);
+ <div class="quick"><button data-tab="Бюджет">План и резерв</button><button data-tab="Ипотека">Кредиты</button><button data-tab="Кабинет ИП">Кабинет ИП</button></div></section>`);
 }
 function budgetPanel(v){
  const m=$('month').value||today().slice(0,7),rows=planRows(m).filter(r=>!r.notice&&r.type!=='Перевод'),actual=monthly();
@@ -174,7 +174,7 @@ render=function(){
  if(tab==='Бюджет')budgetPanel(v);
  if(tab==='Ипотека')contracts(v,true);
  if(tab==='Налоги'){contracts(v,false);taxes()}
- if(tab==='Ещё')v.querySelector('.menu-grid').insertAdjacentHTML('afterbegin','<button data-tab="Налоги">Договоры и налоги ИП</button>');
+ if(tab==='Ещё')v.querySelector('.menu-grid').insertAdjacentHTML('afterbegin','<button data-tab="Кабинет ИП">Кабинет ИП</button><button data-tab="Налоги">Договоры и налоги</button>');
  if(['Главная','Синхронизация'].includes(tab)&&db.ops.some(o=>o.detached))v.insertAdjacentHTML('afterbegin','<section><h2>Проверьте переводы</h2>'+db.ops.filter(o=>o.detached).map(o=>`<p>Семейная часть удалена. Местная запись сохранена · ${esc(o.date)} · ${money(o.amount)}</p>`).join('')+'<small>Выберите месяц и проверьте запись в операциях.</small></section>');
 };
 render();

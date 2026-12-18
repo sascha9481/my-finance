@@ -47,7 +47,7 @@ function openEntry(f){
  dlg.oncancel=e=>{e.preventDefault();dismiss()};
  dlg.onclick=e=>{if(e.target===dlg)dismiss()};
  dlg.onclose=()=>{if(dlg.isConnected){dlg.remove();if(!financeLock.locked())document.querySelector('.create')?.focus({preventScroll:true})}};
- f.elements.amount.autofocus=true;dlg.showModal();dlg.scrollTop=0;
+ entryPreview(f);f.elements.amount.autofocus=true;dlg.showModal();dlg.scrollTop=0;
  if(!motionOff.matches&&dlg.animate)dlg.animate([{transform:'translateY(100%)'},{transform:'translateY(0)'}],{duration:255,easing:'cubic-bezier(.18,.82,.22,1)'});
 }
 

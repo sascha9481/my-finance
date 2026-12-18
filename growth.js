@@ -111,7 +111,7 @@ function analytics(v){
   const h=180*value/scale,color=['#45ba99','#a593da','#d89951','#628dd9','#cd7775','#8e9ca8','#509e90'][i],a=y+h/2;y+=h+12;
   return path(a-12*i,a,h,color)+`<text font-size="11" x="135" y="${a+4}" fill="var(--ink)">${esc(name.slice(0,13))} · ${Math.round(value/scale*100)}%</text>`;
  }).join('');
- const el=block('Изменения за месяц',`<small>${monthLabel(m)} относительно ${monthLabel(last)} · по операциям</small>
+ const el=block('Итоги по календарным месяцам',`<small>${monthLabel(m)} и весь ${monthLabel(last)} · по внесённым операциям</small>
  ${['Доход','Расход'].map(t=>{const n=sum(rows,t),delta=n-sum(prev,t);return line(t,money(n)+' · '+(delta>0?'+':'')+money(delta))}).join('')}
  <h3>Расходы по дням</h3><div class="heat sensitive">${'Пн Вт Ср Чт Пт Сб Вс'.split(' ').map(d=>'<small>'+d+'</small>').join('')}${values.map((n,i)=>`<button class="${n/max>.6?"high":""}" style="${i===0?'grid-column:'+(offset+1)+';':''}--level:${Math.round(n/max*85)}%" data-day="${i+1}">${i+1}</button>`).join('')}</div>
  <div id="dayDetail"></div><h3>Движение денег</h3>${line('Доходы',money(inc))}${total>inc?line('Из прежних накоплений или долга',money(total-inc)):''}
@@ -219,7 +219,7 @@ render=function(){
  if(tab==='Аналитика'){analytics(v);tagEditor()}
  if(tab==='Операции')decorateLedger();
  if(tab==='Ипотека')housing(v);
- if(tab==='Налоги')office(v);
+ if(tab==='Кабинет ИП'){v.replaceChildren();office(v)}if(tab==='Налоги'){office(v);v.firstElementChild.remove()}
 };
 render();
 })();
@@ -251,3 +251,4 @@ function tagEditor(){
  f.elements.cat.onchange();
  f.onsubmit=e=>{e.preventDefault();e.stopPropagation();if(saving)return;const t=Object.fromEntries(new FormData(f)),s=clone(studio());s.tags=[...(s.tags||[]).filter(x=>x.cat!==t.cat),t];db.studio=s;save()};
 }
+

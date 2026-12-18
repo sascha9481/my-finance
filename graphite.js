@@ -48,19 +48,19 @@ function operations(rows){
 }
 document.addEventListener('click',e=>{
  const d=e.target.closest('button')?.dataset;if(!d)return;
- if(d.newop){tab='Операции';edit=null;render();const f=$('op');f.closest('section').hidden=false;f.elements.type.value=d.newop;f.elements.type.dispatchEvent(new Event('change'));openEntry(f)}
+ if(d.choose){navKeyboard=false;chooseEntry();return} if(d.newop){tab='Операции';edit=null;render();const f=$('op');f.closest('section').hidden=false;f.elements.type.value=d.newop;f.elements.type.dispatchEvent(new Event('change'));if(d.mode){f.elements.entryMode.value=d.mode;f.elements.entryMode.dispatchEvent(new Event('change'))}openEntry(f)}
  if(d.tab||d.newop||d.edit)window.scrollTo(0,0);
 });
 render=function(){
  head.append($('assets'),$('stats')); old();
  const rows=monthly(),refs=ledgerRefs().filter(scoped);
  const index=names.indexOf(tab),active=tab==='Вклады'?1:index<0?7:index;
- nav.innerHTML=`<div class="brand">${svg(1)} Мои финансы</div>`+names.map((t,i)=>`<button data-tab="${t}" class="n${i} ${active===i?'active':''}">${svg(i)}${i===7?'Ещё':t}</button>`+(i===1?`<button class="fab" data-newop="Расход" aria-label="Новая операция">${svg(8)}</button>`:'')).join('');
+ nav.innerHTML=`<div class="brand">${svg(1)} Мои финансы</div>`+names.map((t,i)=>`<button data-tab="${t}" class="n${i} ${active===i?'active':''}">${svg(i)}${i===7?'Ещё':t}</button>`+(i===1?`<button class="fab" data-choose="1" aria-label="Новая операция">${svg(8)}</button>`:'')).join('');
  title.textContent=({Главная:'Мои финансы',Счета:'Счета и вклады',Ипотека:'Кредиты и ипотека',Ещё:'Настройки и разделы',Цели:'Финансовые цели'})[tab]||tab;
  v.dataset.page=tab;
  $('stats').hidden=tab!=='Главная';
  if(tab!=='Ещё'){toolsBox.hidden=true;head.append(toolsBox)}else{toolsBox.hidden=false;
- v.insertAdjacentHTML('afterbegin','<section id="prefs"><h2>Оформление</h2><small>Мои финансы · 3.0.0-beta.18</small></section>');
+ v.insertAdjacentHTML('afterbegin','<section id="prefs"><h2>Оформление</h2><small>Мои финансы · 3.0.0-beta.19</small></section>');
  $('prefs').append(toolsBox);$('prefs').insertAdjacentHTML('beforebegin','<section id="pinOptions"></section>');financeLock.mount($('pinOptions'));
  v.querySelector('.menu-grid').insertAdjacentHTML('afterbegin','<button data-tab="Операции">Операции</button>');
  }
@@ -69,14 +69,14 @@ render=function(){
  const total=$('assets').querySelector('.asset-total');total.querySelector('b').textContent=fmt(refs.reduce((s,x)=>s+ledgerBalance(x),0));
  total.classList.add('wave');total.insertAdjacentHTML('afterbegin',waves);
  const hero=document.createElement('div');hero.className='hero';
- hero.innerHTML=`<div class="actions">${actions}</div>${plot(rows,'Расход')}<section class="accounts"><h2>Счета</h2>${refs.slice(0,4).map(x=>`<button data-tab="${x.ref.startsWith('d:')?'Вклады':'Счета'}"><i class="wave ${chip(x)}">${waves}</i><span>${esc(x.label)}</span><b class="sensitive">${fmt(ledgerBalance(x))}</b></button>`).join('')||'<button data-tab="Счета">＋ Добавить счёт</button>'}</section>`;
+ hero.innerHTML=`<div class="actions">${actions}</div>${plot(rows,'Расход')}<section class="accounts"><h2>Мои счета</h2>${refs.slice(0,5).map(x=>`<button data-tab="${x.ref.startsWith('d:')?'Вклады':'Счета'}"><i class="wave ${chip(x)}">${waves}</i><span>${esc(x.label)}</span><b class="sensitive">${fmt(ledgerBalance(x))}</b></button>`).join('')||'<button data-tab="Счета">＋ Добавить счёт</button>'}</section>`;
  hero.prepend(total);v.prepend(hero);
  v.append($('stats'),$('assets'));
  }else{
  head.append($('assets'),$('stats'));
  }
  if(['Счета','Вклады'].includes(tab)){
- v.insertAdjacentHTML('afterbegin',`<div class="quick"><button data-tab="Счета">Карты и счета</button><button data-tab="Вклады">Вклады</button></div><div class="deck">${refs.map(x=>`<div class="wave ${chip(x)}">${waves}<small>${esc(x.kind||x.budget)}</small><h2>${esc(x.label)}</h2><strong class="sensitive">${fmt(ledgerBalance(x))}</strong></div>`).join('')}</div>`);
+ v.insertAdjacentHTML('afterbegin',`<div class="quick"><button data-tab="Счета">Карты и счета</button><button data-tab="Вклады">Вклады</button></div><div class="deck">${refs.filter(x=>x.ref.startsWith(tab==='Счета'?'a:':'d:')).map(x=>`<div class="wave ${chip(x)}">${waves}<small>${esc(x.kind||x.budget)}</small><h2>${esc(x.label)}</h2><strong class="sensitive">${fmt(ledgerBalance(x))}</strong></div>`).join('')}</div>`);
  }
  if(tab==='Операции')operations(rows);
  if(tab==='Аналитика'){
@@ -100,4 +100,3 @@ render=function(){
 };
 render()
 })();
-

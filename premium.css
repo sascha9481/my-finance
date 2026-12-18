@@ -1,0 +1,58 @@
+/* Premium Finance */
+:root[data-theme=graphite]{--bg:#0e1014;--card:#191c22;--line:#292f37;--accent:#94efcd;--soft:#20342f}
+header .controls{grid-template-columns:minmax(0,1fr) minmax(0,1.42fr) 44px}
+.hero .asset-total,.pTop,.deck>.wave:not(.purple,.blue){background:radial-gradient(ellipse at 100% 10%,#168568,transparent 70%),linear-gradient(110deg,#112c2a,#104839);color:white}
+.pTop{border-radius:22px;padding:22px;overflow-wrap:anywhere;margin-bottom:18px}
+.pTop strong{display:block;font-size:clamp(29px,7vw,39px);margin:7px 0 12px;letter-spacing:-.04em}
+.pTop span,.pTop small{color:#cff7e7;font-size:15px;opacity:1}
+.pRow{display:flex;align-items:center;justify-content:space-between;font-size:16px;gap:12px;padding:14px 0;overflow-wrap:anywhere;text-align:left;font-weight:450}
+.pRow small{display:block;font-size:13px;margin-top:5px;color:var(--muted);line-height:1.35}
+.pRow b{margin-left:auto;text-align:right;font-size:16px;min-width:36%}
+.pRow+.pRow{border-top:1px solid var(--line)}
+.next19 h2,.accounts h2,.recent19 h2{margin:0;font-size:17px}
+.next19{order:0}
+.event19,.pick19{background:none;color:var(--ink);width:100%;padding:0;text-align:left}
+.next19 summary,.compare19 summary{cursor:pointer;min-height:40px;color:var(--accent)}
+.next19 summary{font-size:14px;min-height:30px}
+.next19 .event19:last-child .pRow{padding-bottom:0}
+.hero .accounts{padding:10px 16px}
+.hero .accounts button:not(.allAccounts){padding:9px 0}
+.picker19 section{margin:0;padding:24px 18px max(26px,env(safe-area-inset-bottom))}
+.picker19 .pick19{display:flex;gap:16px;align-items:center;padding:11px 0;font-size:17px}
+.pick19+.pick19{border-top:1px solid var(--line)}
+.pick19 i{border-radius:14px;font-style:normal;color:var(--accent);background:var(--soft);width:40px;text-align:center;line-height:40px;font-size:23px}
+.pick19 span{margin-left:auto;font-size:22px;color:var(--muted)}
+.entrySheet #op [name=amount]{background:linear-gradient(115deg,#11322f,#147058);color:white;padding:18px 14px;border:0;border-radius:16px}
+#op [name=amount]::placeholder{color:#c6e5df;opacity:1}
+.impact19{border-radius:14px;background:var(--soft);padding:12px}
+.impact19 div{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:15px}
+.impact19 b{font-size:18px}
+.privacy dialog.picker19{filter:none}
+.deck .wave .pRow small{color:white}
+.deck .wave .pRow{flex-wrap:wrap}
+.deck .wave strong{font-size:clamp(23px,6vw,32px)}
+.deck .wave progress{margin:14px 0 8px;height:9px;accent-color:#96fad9}
+.compare19,.business19{margin-top:14px}
+.compare19 summary{list-style:none;color:var(--ink)}
+.compare19 summary .pRow:after{content:'＋';color:var(--muted)}
+.compare19 details[open] summary .pRow:after{content:'−'}
+.compare19 details>.pRow{padding:10px 14px;background:var(--bg)}
+.compare19 progress{height:9px;margin:0 0 6px}
+.compare19 progress+div+progress{accent-color:#8993a3}
+.business19 button,#taxLink{width:100%;margin-top:12px}
+#view[data-page="Кабинет ИП"] .grow>details{padding:0}
+@media(min-width:900px){
+ .hero .wallet{grid-row:1/4}
+ .next19{grid-column:2}
+ .recent19{margin-top:18px}
+ #view[data-page="Кабинет ИП"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+ .compare19{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;align-items:center}
+ .compare19 .pTop{grid-column:1;grid-row:1/5;margin:0}
+ .compare19>h3,.compare19>details{grid-column:1/-1}
+}
+@media(max-width:899px){
+ .hero .accounts{grid-row:auto}
+ .hero .accounts button:not(.allAccounts):nth-of-type(n+4){display:none}
+}
+@media(prefers-reduced-motion:no-preference){.compare19 progress{transition:opacity 170ms ease}}
+
