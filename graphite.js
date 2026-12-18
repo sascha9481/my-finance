@@ -8,7 +8,7 @@ const fmt=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
 const waves=`<svg class="waves" viewBox="0 0 440 170" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:34},(_,i)=>`<path fill="none" stroke="currentColor" stroke-opacity="${.18+i/100}" stroke-width=".7" d="M-5 ${95+i*2} C140 ${5+i*4} 200 ${325-i*6} 325 ${100-i*2} Q390 ${-10+i*3} 450 ${42+i*2}"/>`).join('')}</svg>`;
 const themes=$('themeChoice');themes.add(new Option('Графит','graphite'));themes.value=localStorage.getItem('mf3-theme')||'graphite';root.dataset.theme=themes.value;
 themes.onchange=()=>{root.dataset.theme=themes.value;localStorage.setItem('mf3-theme',themes.value)};
-head.insertAdjacentHTML('beforeend','<small>3.0.0-beta.10</small>');const title=head.querySelector('h1'),toolsBox=head.querySelector('.toptools');
+head.insertAdjacentHTML('beforeend','<small>3.0.0-beta.11</small>');const title=head.querySelector('h1'),toolsBox=head.querySelector('.toptools');
 const lockNow=document.createElement('button');lockNow.type='button';lockNow.dataset.lockNow='';lockNow.textContent='Заблокировать';lockNow.hidden=!localStorage.getItem('mf-pin-v1');lockNow.onclick=financeLock.pause;head.append(lockNow);
 head.querySelector('.controls').append($('hideMoney'));
 const types=['Расход','Доход','Перевод'];
@@ -60,7 +60,7 @@ render=function(){
  v.dataset.page=tab;
  $('stats').hidden=tab!=='Главная';
  if(tab!=='Ещё'){toolsBox.hidden=true;head.append(toolsBox)}else{toolsBox.hidden=false;
- v.insertAdjacentHTML('afterbegin','<section id="prefs"><h2>Оформление</h2><small>Мои финансы · 3.0.0-beta.10</small></section>');
+ v.insertAdjacentHTML('afterbegin','<section id="prefs"><h2>Оформление</h2><small>Мои финансы · 3.0.0-beta.11</small></section>');
  $('prefs').append(toolsBox);$('prefs').insertAdjacentHTML('beforebegin','<section id="pinOptions"></section>');financeLock.mount($('pinOptions'));
  v.querySelector('.menu-grid').insertAdjacentHTML('afterbegin','<button data-tab="Операции">Операции</button>');
  }
@@ -99,4 +99,4 @@ render=function(){
  }
 };
 render()
-})();           	
+})();

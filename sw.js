@@ -2,7 +2,7 @@
 
 const scope=new URL(self.registration.scope);
 const cacheTag='finance-app:'+scope.pathname+':';
-const C=cacheTag+'3.0.0-beta.10';
+const C=cacheTag+'3.0.0-beta.11';
 const files=['./','index.html','pin.js','store.js','sync.js','planning.js','forecast.js','journal.js','app.js','design.js','deposits.js','balances.js','calendar.js','ledger.js','design.css','graphite.css','graphite.js','ip.js','extra.js','pension.js','cloud.js','xlsx.js','manifest.json','wallet.svg','rules.js','schedule.js','studio.js'];
 const assets=new Set(files.map(path=>new URL(path,scope).href));
 
@@ -29,4 +29,4 @@ self.addEventListener('message',event=>{
    if(list.filter(client=>client.url.startsWith(scope.href)).length<=1)return self.skipWaiting();
   })
  );
-});       		  	
+});
