@@ -155,15 +155,15 @@ function save(){
  }).finally(()=>{saving=false;document.querySelector('main').inert=false});
  return pending;
 }
-async function restoreData(data){
+async function restoreData(data,info=''){
  requireOK(Array.isArray(data.ops)&&Array.isArray(data.goals)&&Array.isArray(data.limits),'Неверная копия');
  validate(data);
- if(!confirm('Восстановить '+data.ops.length+' операций? Текущая база останется в резерве. Обмен с семьёй остановится до сверки.'))return;
+ if(!confirm(info+'Восстановить '+data.ops.length+' операций? Текущая база останется в резерве. Обмен с семьёй остановится до сверки.'))return;
  const s=await transaction(old=>{
   requireOK(old.rev===current.rev,'Данные изменились. Обновите страницу');
   return {...old,data,paused:true};
  });
- clearDeletion();applyState(s);showCloud('Обмен приостановлен. Откройте Синхронизацию');
+ clearDeletion();applyState(s);showCloud('Обмен приостановлен. Откройте Синхронизацию');return true;
 }
 async function showBackups(){
  const req=vault.transaction('state').objectStore('state').getAll();
@@ -193,4 +193,4 @@ async function startVault(){
  applyState(state);document.querySelector('main').inert=false;
  if(state.paused)showCloud('Обмен приостановлен после восстановления');
  else queueSync();
-}        			 
+}

@@ -116,4 +116,4 @@ const financeLock=(()=>{
  setInterval(()=>{if(cfg&&!locked()&&Date.now()>=deadline)pause()},1000);
  refresh();
  return {locked,mount,pause,start(fn){callback=fn;wake()}};
-})();                               		 	
+})();

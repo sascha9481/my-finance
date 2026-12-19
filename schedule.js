@@ -134,4 +134,4 @@ window.addEventListener('load',()=>setTimeout(autoPlans,900));
 window.addEventListener('focus',()=>setTimeout(autoPlans,500));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoPlans,500)});
 setInterval(autoPlans,60000);
-render();         		 	
+render();

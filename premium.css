@@ -56,3 +56,7 @@ header .controls{grid-template-columns:minmax(0,1fr) minmax(0,1.42fr) 44px}
 }
 @media(prefers-reduced-motion:no-preference){.compare19 progress{transition:opacity 170ms ease}}
 
+
+.bank20 form,.vault20 form,.bank20 label,.vault20 label,.review20,.vault20 details[open]{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.bank20 input,.bank20 select,.vault20 input,.vault20 button,.bank20 button{width:100%;min-width:0;white-space:normal}.bank20,.vault20{min-width:0;overflow-wrap:anywhere}.list20{max-height:48vh;overflow:auto;overscroll-behavior:contain}.bank20 article label{display:flex;align-items:center;font-weight:600}.bank20 input[type=checkbox]{width:22px;height:22px;accent-color:#18a885}.bank20 article p{margin:6px 0}.bank20 article small{display:block;margin-bottom:6px}.bank20 button,.vault20 button{margin:4px 0}.vault20 summary{padding:10px 0}.bank20 button:disabled,.vault20 button:disabled{opacity:.55}
+
+#push21 form,#push21 label{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}#push21 input[type=checkbox]{width:22px;height:22px;accent-color:#18a885}#push21 label:has(input[type=checkbox]){display:flex;align-items:center}#push21 button,#push21 select,#push21 input[type=time]{width:100%;min-width:0;white-space:normal}#push21 [hidden]{display:none!important}#p21next p{font-size:14px}#p21state{overflow-wrap:anywhere}

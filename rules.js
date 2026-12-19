@@ -54,4 +54,4 @@ function postBatch(rows,ops){
   }catch(e){failed.push([r,e.message])}
  }
  return {added,failed};
-}         	  
+}

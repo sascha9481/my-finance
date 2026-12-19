@@ -109,4 +109,4 @@ window.addEventListener('storage',e=>{
   session=readCloud('finance-cloud-session',null);blocked=false;issue=null;
   showCloud(session?'Сеанс обновлён':'Нет сеанса');
  }
-});         		 
+});

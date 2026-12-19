@@ -179,4 +179,4 @@ function dailyForecast(ref,horizon){
   extra+=delta;
   return {date,names,income:income/100,expense:expense/100,balance:(actual+extra)/100,delta:delta/100};
  });
-}          		
+}

@@ -60,7 +60,7 @@ render=function(){
  v.dataset.page=tab;
  $('stats').hidden=tab!=='Главная';
  if(tab!=='Ещё'){toolsBox.hidden=true;head.append(toolsBox)}else{toolsBox.hidden=false;
- v.insertAdjacentHTML('afterbegin','<section id="prefs"><h2>Оформление</h2><small>Мои финансы · 3.0.0-beta.19</small></section>');
+ v.insertAdjacentHTML('afterbegin','<section id="prefs"><h2>Оформление</h2><small>Мои финансы · 3.0.0</small></section>');
  $('prefs').append(toolsBox);$('prefs').insertAdjacentHTML('beforebegin','<section id="pinOptions"></section>');financeLock.mount($('pinOptions'));
  v.querySelector('.menu-grid').insertAdjacentHTML('afterbegin','<button data-tab="Операции">Операции</button>');
  }
